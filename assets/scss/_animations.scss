@@ -7,3 +7,13 @@
     opacity: 1;
   }
 }
+
+@keyframes loadingBar {
+  from {
+    background-position: -40% 0;
+  }
+
+  to {
+    background-position: 140% 0;
+  }
+}

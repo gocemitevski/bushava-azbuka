@@ -18,6 +18,14 @@ main {
   }
 }
 
+#content {
+  transition: opacity 150ms ease-in-out;
+
+  &.is-loading {
+    opacity: 0.5;
+  }
+}
+
 .navbar-header {
   margin: auto $spacer*2 $spacer*2;
 
@@ -77,6 +85,15 @@ main {
   }
 }
 
+// Fit all 31 letters on one row once the navbar expands
+@include media-breakpoint-up(xl) {
+
+  .navbar-expand-xl .navbar-nav .nav-link {
+    padding-right: $spacer*.625;
+    padding-left: $spacer*.625;
+  }
+}
+
 .navbar-collapse {
 
   &.collapsing,
@@ -97,6 +114,32 @@ main {
 
 .navbar-toggler {
   margin: auto;
+  min-width: $spacer*2.75;
+  min-height: $spacer*2.75;
+}
+
+// Indeterminate loading bar on the sticky navbar. Unlike #content, the navbar is
+// visible on the home page too, where #content is empty.
+body.is-loading .navbar::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background-image: linear-gradient(90deg, transparent, $dark, transparent);
+  background-repeat: no-repeat;
+  background-size: 40% 100%;
+  animation: loadingBar 1.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-loading .navbar::after {
+    animation: none;
+    background: $dark;
+    background-size: 100% 100%;
+    opacity: 0.4;
+  }
 }
 
 .nav-item {
@@ -123,6 +166,12 @@ main {
   .prefix {
     font-size: $h4-font-size;
   }
+}
+
+// Reserve space for the lazily loaded illustration so the footer does not jump
+.sliki img {
+  aspect-ratio: 1480 / 1242;
+  background-color: $white;
 }
 
 .box {
@@ -168,9 +217,21 @@ main {
 
 .btn-video {
   @extend .text-uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: $spacer*2.75;
   align-self: flex-start;
   margin-left: auto;
   margin-right: $spacer;
+}
+
+.btn-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: $spacer*2.75;
+  min-height: $spacer*2.75;
 }
 
 .btn-audio-toggle {

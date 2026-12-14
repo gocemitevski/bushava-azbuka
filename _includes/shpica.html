@@ -1,7 +1,31 @@
 <div class="video-bg-container">
-  <video id="video" class="video-bg" poster="{{ site.url }}/assets/video/bushava-azbuka-najavna-shpica-poster.jpg" muted loop autoplay preload="metadata">
+  <video id="video" class="video-bg" poster="{{ site.url }}/assets/video/bushava-azbuka-najavna-shpica-poster.jpg" muted loop autoplay
+    playsinline preload="metadata">
     <source src="{{ site.url }}/assets/video/bushava-azbuka-najavna-shpica.webm" type="video/webm">
     <source src="{{ site.url }}/assets/video/bushava-azbuka-najavna-shpica.mp4" type="video/mp4">
     <p>Извинете, но вашиот прелистувач не поддржува вметнати видео записи.</p>
   </video>
 </div>
+<script>
+  (function () {
+    var video = document.getElementById('video');
+    var connection = navigator.connection || {};
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var lowData = connection.saveData === true ||
+      connection.effectiveType === 'slow-2g' ||
+      connection.effectiveType === '2g' ||
+      connection.effectiveType === '3g';
+
+    if (reduceMotion || lowData) {
+      var stopAutoplay = function () { video.pause(); video.currentTime = 0; };
+      video.removeAttribute('autoplay');
+      video.pause();
+      video.addEventListener('play', stopAutoplay);
+      ['pointerdown', 'keydown'].forEach(function (eventName) {
+        document.addEventListener(eventName, function () {
+          video.removeEventListener('play', stopAutoplay);
+        }, { once: true });
+      });
+    }
+  })();
+</script>

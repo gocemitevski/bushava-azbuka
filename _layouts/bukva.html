@@ -24,7 +24,7 @@
         <main id="content" role="main">
           <div class="row h-100 justify-content-between">
             <div class="col-3 col-sm-2 col-lg-1 d-flex justify-content-center align-items-start">
-              <a rel="previous" href="{{ site.url }}{{ previous.url }}"
+              <a rel="prev" href="{{ site.url }}{{ previous.url }}" aria-label="Претходна буква"
                 class="btn btn-outline-secondary btn-nav btn-prev">&laquo;</a>
             </div>
             <div class="col-sm-8 col-lg-10 order-2 order-sm-1">
@@ -124,12 +124,12 @@
               </section>
               <section class="section-wrapper sliki">
                 <h2 class="visually-hidden">Слики</h2>
-                <img itemprop="image" class="img-fluid w-100" loading="lazy" src="{{ site.url }}/{{ page.sliki[0] }}"
+                <img itemprop="image" class="img-fluid w-100" loading="lazy" src="{{ site.url }}{{ page.sliki[0] }}"
                   alt="{{ page.name }} &ndash; буква {{ page.golema_bukva }} &mdash; {{ site.title }}">
               </section>
             </div>
             <div class="col-3 col-sm-2 col-lg-1 order-1 order-sm-2 d-flex justify-content-center align-items-start">
-              <a rel="next" href="{{ site.url }}{{ next.url }}"
+              <a rel="next" href="{{ site.url }}{{ next.url }}" aria-label="Следна буква"
                 class="btn btn-outline-secondary btn-nav btn-next">&raquo;</a>
             </div>
           </div>
