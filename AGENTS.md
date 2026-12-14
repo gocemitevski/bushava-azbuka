@@ -57,7 +57,7 @@ To add tests, consider adding a framework like Jest for JavaScript or a Ruby tes
 ### JavaScript
 
 1. **sw.js**: Service worker using ES6+ (const, arrow functions), camelCase, cache-first strategy for static assets. Liquid-processed (front matter + `site.*` variables) — validate the built output (`node --check _site/sw.js`), not the source, which contains `{{ }}` tags and won't parse as JS
-2. **content.js**: Vanilla JavaScript (no jQuery), ES6+, camelCase, DOM manipulation via native APIs; loaded via `<script defer>`. SPA letter navigation (`switchLetter`) with `currentRequestId` race protection and unified nav highlighting via `setActiveNavItem(url)`
+2. **content.js**: Vanilla JavaScript (no jQuery), ES6+, camelCase, DOM manipulation via native APIs; loaded via `<script defer>`. SPA letter navigation (`switchLetter`) with `currentRequestId` race protection and unified nav highlighting via `setActiveNavItem(url)`. Background audio preference persists in `localStorage` (`isUnmuted`) and is applied on the first pointer or keyboard activation (the audio toggle and video opener are excluded). The background video does not autoplay when reduced motion is requested or the connection reports Save-Data, 2G or 3G. The video modal restores only the pre-modal audible state; opening or closing it never applies a pending preference
 
 ### HTML (Jekyll/Liquid)
 
@@ -162,6 +162,7 @@ To add tests, consider adding a framework like Jest for JavaScript or a Ruby tes
 - Service worker: `sw.js` (Liquid-processed; has `---` front matter)
 - Cache strategy: Cache-first for static assets
 - Precache list: Auto-generated from `site.bukvi` and `site.static_files` (asset extension whitelist, `assets/` path filter)
+- Only the WebM background intro is precached for offline playback; the MP4 fallback is fetched online and is not cached (media range/206 responses are skipped by the fetch handler). Precaching both formats would add ~3 MB
 - Cache invalidation: New cache name from `site.time` on each build; old `cache-*` caches deleted on activate
 - Non-GET requests bypass the fetch handler (default network behavior)
 - Install uses `Promise.allSettled` so individual resource failures don't block installation
@@ -186,6 +187,29 @@ override layer. When bumping the `bootstrap` dependency, diff the new
 - Primary font: FreeSerif (WOFF/WOFF2)
 - Fallback: Times New Roman, serif
 - Custom fonts in `assets/free-serif/`
+- The WOFF/WOFF2 files are **subset** to Basic Latin, Latin-1/Latin Extended-A,
+  Cyrillic (U+0400–U+052F), general punctuation, currency and `№`; this cuts the
+  download from ~1.8 MB to ~360 KB for all four faces. If content introduces
+  characters outside those ranges, regenerate the subsets from the full `.otf`
+  originals with `fontTools` (the WOFF/WOFF2 files are already subset and cannot
+  add glyphs back). `MATH` is dropped on purpose: the site uses no math layout, and
+  subsetting leaves stale glyph IDs in that table (Firefox reports and discards it):
+
+```bash
+# pip install fonttools  (or use an environment that has it)
+RANGES='U+0000-024F,U+0300-036F,U+0400-052F,U+1E00-1EFF,U+2000-206F,U+20A0-20BF,U+2116,U+2122,U+2190-2193'
+for face in FreeSerif FreeSerifBold FreeSerifItalic FreeSerifBoldItalic; do
+  for ext in woff2 woff; do
+    python3 -m fontTools.subset "assets/free-serif/$face.otf" \
+      --output-file="assets/free-serif/$face.$ext" \
+      --unicodes="$RANGES" --layout-features='*' --flavor="$ext" \
+      --drop-tables+=MATH
+  done
+done
+```
+
+Do not preload the fonts ahead of `main.css`: on slow connections a large
+font preload delays the render-blocking stylesheet and pushes FCP back.
 
 ### Video Requirements
 
@@ -207,7 +231,8 @@ override layer. When bumping the `bootstrap` dependency, diff the new
 
 - Minified Bootstrap JS (do not modify)
 - Compressed CSS output
-- Web fonts preloaded in HTML head
+- Fonts are subset (see Font Configuration) and use `font-display: swap`
+- Lazily loaded illustrations reserve their aspect ratio so the footer does not jump
 - Video poster images for perceived performance
 
 ### Accessibility
