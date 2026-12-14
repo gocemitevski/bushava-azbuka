@@ -12,7 +12,8 @@ const resourcesToCache = [
 {%- endfor %}
   siteURL + '/favicon.ico',
   siteURL + '/manifest.json',
-{%- assign exts = ".css,.js,.png,.jpg,.jpeg,.webm,.mp4,.woff,.woff2,.ico" | split: "," %}
+  {% comment %}Only the WebM background video is precached for offline playback. The MP4 fallback is fetched online and is not cached (media range responses are 206). Precaching both formats would add ~3 MB to install.{% endcomment %}
+{%- assign exts = ".css,.js,.png,.jpg,.jpeg,.webm,.woff,.woff2,.ico" | split: "," %}
 {%- for file in site.static_files %}
 {%- if exts contains file.extname and file.path contains 'assets/' %}
   siteURL + '{{ file.path }}',
