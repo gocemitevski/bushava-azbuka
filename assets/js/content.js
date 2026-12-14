@@ -59,6 +59,23 @@ if ('serviceWorker' in navigator) {
 
   // Navigation button handlers
   document.addEventListener('click', function (e) {
+    // Treat the brand/home link as SPA too, so the background video and its audio
+    // keep playing instead of being reloaded with a new document.
+    const brandLink = e.target.closest('.navbar-brand');
+    if (brandLink) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+        return;
+      }
+
+      e.preventDefault();
+      const brandUrl = brandLink.getAttribute('href');
+      if (brandUrl.replace(/\/$/, '') === window.location.href.replace(/\/$/, '')) {
+        return;
+      }
+      switchLetter(brandUrl);
+      return;
+    }
+
     const navBtn = e.target.closest('.btn-nav');
     if (navBtn) {
       e.preventDefault();
