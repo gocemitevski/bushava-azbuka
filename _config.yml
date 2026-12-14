@@ -30,6 +30,7 @@ exclude:
   - Gemfile.lock
   - node_modules
   - AGENTS.md
+  - qa
 sass:
   sass_dir: assets/scss
   style: compressed
