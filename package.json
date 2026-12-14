@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "build": "sass --load-path=node_modules --no-source-map --style=compressed assets/scss/main.scss assets/main.css && rm assets/main.css.map",
+    "build": "sass --load-path=node_modules --no-source-map --style=compressed assets/scss/main.scss assets/main.css",
     "watch": "sass --load-path=node_modules --watch assets/scss/main.scss assets/main.css",
     "copy-js": "cp node_modules/bootstrap/dist/js/bootstrap.min.js assets/js",
     "preinstall": "npx npm-force-resolutions",
@@ -13,7 +13,7 @@
   "author": "Goce Mitevski",
   "license": "ISC",
   "dependencies": {
-    "bootstrap": "^5.3.8",
-    "sass": "1.102"
+    "bootstrap": "^5.3.9",
+    "sass": "^1.109.0"
   }
 }

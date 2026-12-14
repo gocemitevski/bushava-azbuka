@@ -170,7 +170,11 @@ To add tests, consider adding a framework like Jest for JavaScript or a Ruby tes
 
 ### Bootstrap Customization
 
-All Bootstrap variables are customized in `assets/scss/_variables.scss`:
+All Bootstrap variables are customized in `assets/scss/_variables.scss`. Note this file is a
+vendored copy of Bootstrap's own `_variables.scss` (plus `_variables-dark.scss`), not a thin
+override layer. When bumping the `bootstrap` dependency, diff the new
+`node_modules/bootstrap/scss/_variables*.scss` against these copies and port any added variables
+(e.g. `$modal-xxl` in 5.3.9) — otherwise the SCSS build fails with "Undefined variable".
 
 - Custom color: `$banana` (#ffffba)
 - Rounded corners disabled: `$enable-rounded: false`
